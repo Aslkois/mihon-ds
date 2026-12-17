@@ -115,7 +115,7 @@ class MangaViewModel(
     @AppCoroutineScope private val appScope: CoroutineScope,
     private val context: Context,
     private val libraryPreferences: LibraryPreferences,
-    trackPreferences: TrackPreferences,
+    private val trackPreferences: TrackPreferences,
     readerPreferences: ReaderPreferences,
     private val trackerManager: TrackerManager,
     private val trackChapter: TrackChapter,
@@ -139,7 +139,6 @@ class MangaViewModel(
     private val updateMangaFromRemote: UpdateMangaFromRemote,
     private val sourceManager: SourceManager,
     private val refreshTracks: RefreshTracks,
-    private val trackPreferences: TrackPreferences,
     private val coverCache: CoverCache,
 ) : ViewModel() {
 
