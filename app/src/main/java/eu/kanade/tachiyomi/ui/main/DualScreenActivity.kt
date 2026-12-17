@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.main
 
+import mihon.app.di.appGraph
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
@@ -38,7 +39,7 @@ import uy.kohesive.injekt.api.get
 
 class DualScreenActivity : BaseActivity() {
 
-    private val preferences = Injekt.get<BasePreferences>()
+    private val preferences = Injekt.get<android.content.Context>().appGraph.basePreferences
     private var rotationState by mutableStateOf(0f)
 
     override fun onCreate(savedInstanceState: Bundle?) {

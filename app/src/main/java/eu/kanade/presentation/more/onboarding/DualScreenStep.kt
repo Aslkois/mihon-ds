@@ -1,5 +1,6 @@
 package eu.kanade.presentation.more.onboarding
 
+import mihon.app.di.appGraph
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
@@ -21,13 +22,12 @@ import tachiyomi.presentation.core.i18n.stringResource
 import android.content.Context
 import android.hardware.display.DisplayManager
 import android.view.Display
-import kotlinx.collections.immutable.toImmutableMap
 
 internal class DualScreenStep : OnboardingStep {
 
     override val isComplete: Boolean = true
 
-    private val basePreferences: BasePreferences = Injekt.get()
+    private val basePreferences: BasePreferences = Injekt.get<android.content.Context>().appGraph.basePreferences
 
     @Composable
     override fun Content() {
@@ -79,7 +79,7 @@ internal class DualScreenStep : OnboardingStep {
                     title = stringResource(MR.strings.pref_secondary_display_id),
                     subtitle = stringResource(MR.strings.pref_secondary_display_id_summary),
                     icon = null,
-                    entries = displayLabels.toImmutableMap(),
+                    entries = displayLabels.toMap(),
                     onValueChange = { basePreferences.secondaryDisplayId().set(it) },
                 )
 

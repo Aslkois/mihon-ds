@@ -1,5 +1,6 @@
 package eu.kanade.presentation.more.settings.screen
 
+import mihon.app.di.appGraph
 import android.content.Context
 import android.hardware.display.DisplayManager
 import android.view.Display
@@ -10,9 +11,6 @@ import androidx.compose.runtime.remember
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
-import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toImmutableList
-import kotlinx.collections.immutable.toImmutableMap
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
@@ -28,8 +26,8 @@ object SettingsSpanningScreen : SearchableSettings {
 
     @Composable
     override fun getPreferences(): List<Preference> {
-        val basePref = remember { Injekt.get<BasePreferences>() }
-        val readerPref = remember { Injekt.get<ReaderPreferences>() }
+        val basePref = remember { Injekt.get<android.content.Context>().appGraph.basePreferences }
+        val readerPref = remember { Injekt.get<android.content.Context>().appGraph.readerPreferences }
         val context = remember { Injekt.get<android.app.Application>() }
 
         val dualScreenEnabled by basePref.enableDualScreenMode().collectAsState()
@@ -45,7 +43,7 @@ object SettingsSpanningScreen : SearchableSettings {
     private fun getReaderGroup(readerPref: ReaderPreferences): Preference.PreferenceGroup {
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.side_by_side_view),
-            preferenceItems = persistentListOf(
+            preferenceItems = listOf(
                 Preference.PreferenceItem.SwitchPreference(
                     preference = readerPref.sideBySideMode(),
                     title = stringResource(MR.strings.side_by_side_view),
@@ -81,7 +79,7 @@ object SettingsSpanningScreen : SearchableSettings {
 
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.pref_hinge_gap),
-            preferenceItems = persistentListOf(
+            preferenceItems = listOf(
                 Preference.PreferenceItem.SliderPreference(
                     value = manualHingeGap,
                     valueRange = 0..200,
@@ -171,7 +169,7 @@ object SettingsSpanningScreen : SearchableSettings {
             items.add(
                 Preference.PreferenceItem.ListPreference(
                     preference = basePref.secondaryDisplayId(),
-                    entries = displayLabels.toImmutableMap(),
+                    entries = displayLabels.toMap(),
                     title = stringResource(MR.strings.pref_secondary_display_id),
                     subtitle = stringResource(MR.strings.pref_secondary_display_id_summary),
                 )
@@ -187,7 +185,7 @@ object SettingsSpanningScreen : SearchableSettings {
 
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.pref_category_secondary_display),
-            preferenceItems = items.toImmutableList(),
+            preferenceItems = items.toList(),
         )
     }
 }

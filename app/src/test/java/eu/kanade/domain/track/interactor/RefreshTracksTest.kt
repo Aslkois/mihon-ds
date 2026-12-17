@@ -11,8 +11,6 @@ import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
@@ -25,7 +23,7 @@ import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.chapter.model.ChapterUpdate
 import tachiyomi.domain.chapter.repository.ChapterRepository
 import tachiyomi.domain.track.interactor.GetTracks
-import tachiyomi.domain.track.interactor.InsertTrack
+import tachiyomi.domain.track.interactor.UpsertTrack
 import tachiyomi.domain.track.model.Track
 import tachiyomi.domain.track.repository.TrackRepository
 import eu.kanade.tachiyomi.data.database.models.Track as DbTrack
@@ -149,10 +147,10 @@ class RefreshTracksTest {
         return RefreshTracks(
             getTracks = GetTracks(trackRepository),
             trackerManager = trackerManager,
-            insertTrack = InsertTrack(trackRepository),
+            upsertTrack = UpsertTrack(trackRepository),
             syncChapterProgressWithTrack = SyncChapterProgressWithTrack(
                 updateChapter = UpdateChapter(chapterRepository),
-                insertTrack = InsertTrack(trackRepository),
+                upsertTrack = UpsertTrack(trackRepository),
                 getChaptersByMangaId = GetChaptersByMangaId(chapterRepository),
             ),
         )
@@ -277,7 +275,7 @@ class RefreshTracksTest {
         override fun getRereadingStatus(): Long = READING
         override fun getCompletionStatus(): Long = COMPLETED
         override fun hasNotStartedReading(status: Long): Boolean = status == PLAN_TO_READ
-        override fun getScoreList(): ImmutableList<String> = persistentListOf()
+        override fun getScoreList(): List<String> = listOf()
         override fun get10PointScore(track: Track): Double = 0.0
         override fun indexToScore(index: Int): Double = 0.0
         override fun displayScore(track: Track): String = ""

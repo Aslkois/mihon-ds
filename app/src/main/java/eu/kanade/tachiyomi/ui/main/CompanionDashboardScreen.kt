@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.main
 
+import mihon.app.di.appGraph
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -393,9 +394,9 @@ object CompanionDashboardScreen : Screen {
 }
 
 class CompanionDashboardScreenModel(
-    private val getHistory: GetHistory = Injekt.get(),
-    private val getUpdates: GetUpdates = Injekt.get(),
-    private val downloadManager: eu.kanade.tachiyomi.data.download.DownloadManager = Injekt.get(),
+    private val getHistory: GetHistory = Injekt.get<android.content.Context>().appGraph.getHistory,
+    private val getUpdates: GetUpdates = Injekt.get<android.content.Context>().appGraph.getUpdates,
+    private val downloadManager: eu.kanade.tachiyomi.data.download.DownloadManager = Injekt.get<android.content.Context>().appGraph.downloadManager,
 ) : StateScreenModel<CompanionDashboardScreenModel.State>(State()) {
 
     init {

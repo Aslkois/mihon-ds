@@ -7,7 +7,6 @@ import cafe.adriel.voyager.core.model.rememberScreenModel
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.reader.settings.ReaderInputSettingsPage
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderInputSettingsScreenModel
-import kotlinx.collections.immutable.persistentListOf
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -19,7 +18,7 @@ object SettingsReaderControlsScreen : SearchableSettings {
 
     @Composable
     override fun getPreferences(): List<Preference> {
-        return persistentListOf(
+        return listOf(
             Preference.PreferenceItem.CustomPreference(
                 title = stringResource(MR.strings.reader_controls),
                 subtitle = stringResource(MR.strings.reader_controls_summary),

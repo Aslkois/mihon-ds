@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.reader
 
+import mihon.app.di.appGraph
 import android.app.Presentation
 import android.content.Context
 import android.content.res.ColorStateList
@@ -75,7 +76,7 @@ class ReaderControlsPresentation(
     private val savedStateRegistryController = SavedStateRegistryController.create(this)
     override val viewModelStore = ViewModelStore()
 
-    private val readerPreferences = Injekt.get<ReaderPreferences>()
+    private val readerPreferences = Injekt.get<android.content.Context>().appGraph.readerPreferences
 
     private var normalDashboardRoot: View? = null
 

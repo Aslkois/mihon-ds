@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.ui.reader
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 import android.app.Presentation
 import android.content.Context
 import android.graphics.Color
@@ -77,8 +79,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import okio.Buffer
 import mihon.core.dualscreen.DualScreenState
-import tachiyomi.core.common.util.lang.launchIO
-import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.core.common.util.system.ImageUtil
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.presentation.core.util.collectAsState
@@ -541,7 +541,7 @@ class ReaderPresentation(
             )
             lifecycleScope.launch {
                 try {
-                    val bufferedSource = withIOContext {
+                    val bufferedSource = withContext(Dispatchers.IO) {
                         val source = stream().use { Buffer().readFrom(it) }
                         when (renderVariant) {
                             PanelPageRenderVariant.FULL -> source
@@ -567,7 +567,7 @@ class ReaderPresentation(
         } else {
             val loader = page.chapter.pageLoader
             if (loader != null && (status is Page.State.Queue || status is Page.State.LoadPage)) {
-                launchIO {
+                launch(Dispatchers.IO) {
                     loader.loadPage(page)
                 }
             }
