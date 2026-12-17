@@ -150,8 +150,11 @@ private fun ColumnScope.PagerViewerSettings(viewModel: ReaderSettingsViewModel) 
         SliderItem(
             label = stringResource(MR.strings.pref_panel_transition_duration),
             value = panelTransitionMillis,
-            valueRange = PanelReadingSettings.PANEL_TRANSITION_MIN_MILLIS..PanelReadingSettings.PANEL_TRANSITION_MAX_MILLIS,
-            steps = (PanelReadingSettings.PANEL_TRANSITION_MAX_MILLIS / PanelReadingSettings.PANEL_TRANSITION_STEP_MILLIS) - 1,
+            valueRange =
+            PanelReadingSettings.PANEL_TRANSITION_MIN_MILLIS..PanelReadingSettings.PANEL_TRANSITION_MAX_MILLIS,
+            steps =
+            (PanelReadingSettings.PANEL_TRANSITION_MAX_MILLIS / PanelReadingSettings.PANEL_TRANSITION_STEP_MILLIS) -
+                1,
             valueString = if (panelTransitionMillis == 0) {
                 stringResource(MR.strings.pref_panel_transition_instant)
             } else {
@@ -187,7 +190,8 @@ private fun ColumnScope.PagerViewerSettings(viewModel: ReaderSettingsViewModel) 
             SliderItem(
                 label = stringResource(MR.strings.pref_panel_focus_strength),
                 value = panelFocusStrength,
-                valueRange = PanelReadingSettings.PANEL_FOCUS_STRENGTH_MIN..PanelReadingSettings.PANEL_FOCUS_STRENGTH_MAX,
+                valueRange =
+                PanelReadingSettings.PANEL_FOCUS_STRENGTH_MIN..PanelReadingSettings.PANEL_FOCUS_STRENGTH_MAX,
                 steps = 19,
                 valueString = "$panelFocusStrength%",
                 onChange = {

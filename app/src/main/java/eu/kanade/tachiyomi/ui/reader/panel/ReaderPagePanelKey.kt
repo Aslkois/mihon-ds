@@ -18,4 +18,3 @@ fun ReaderPage.panelPageKey(
         renderVariant = renderVariant,
     )
 }
-

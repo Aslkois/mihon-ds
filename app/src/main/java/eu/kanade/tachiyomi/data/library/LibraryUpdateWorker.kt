@@ -19,10 +19,10 @@ import androidx.work.WorkManager
 import androidx.work.WorkQuery
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
+import dev.zacsweers.metro.Inject
 import eu.kanade.domain.track.interactor.RefreshTracks
 import eu.kanade.domain.track.interactor.TrackProgressSyncMode
 import eu.kanade.domain.track.service.TrackPreferences
-import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.notification.Notifications
 import eu.kanade.tachiyomi.source.model.SManga
@@ -90,6 +90,7 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
     private val graph: AppGraph = context.metroGraph()
 
     @Inject private lateinit var trackPreferences: TrackPreferences
+
     @Inject private lateinit var refreshTracks: RefreshTracks
 
     @Inject private lateinit var sourceManager: SourceManager

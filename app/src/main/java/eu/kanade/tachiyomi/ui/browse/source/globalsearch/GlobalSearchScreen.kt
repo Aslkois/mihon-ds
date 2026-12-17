@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.ui.browse.source.globalsearch
 
-import mihon.app.di.appGraph
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -11,15 +10,16 @@ import androidx.compose.runtime.setValue
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
+import eu.kanade.domain.base.BasePreferences
 import eu.kanade.presentation.browse.GlobalSearchScreen
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSourceScreen
 import eu.kanade.tachiyomi.ui.manga.MangaScreen
+import mihon.app.di.appGraph
+import mihon.core.dualscreen.DualScreenState
 import tachiyomi.presentation.core.screens.LoadingScreen
-import eu.kanade.domain.base.BasePreferences
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
-import mihon.core.dualscreen.DualScreenState
 
 class GlobalSearchScreen(
     val searchQuery: String = "",

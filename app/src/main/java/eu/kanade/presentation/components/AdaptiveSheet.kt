@@ -94,7 +94,16 @@ fun AdaptiveSheet(
 @Composable
 private fun rememberDialogProperties(): DialogProperties {
     val context = LocalContext.current
-    val isPresentationContext = (context.getSystemService(android.content.Context.WINDOW_SERVICE) as android.view.WindowManager).defaultDisplay.displayId?.let { it != android.view.Display.DEFAULT_DISPLAY } == true
+    val isPresentationContext =
+        (
+            context.getSystemService(
+                android.content.Context.WINDOW_SERVICE,
+            ) as android.view.WindowManager
+            ).defaultDisplay.displayId?.let {
+            it !=
+                android.view.Display.DEFAULT_DISPLAY
+        } ==
+            true
 
     return DialogProperties(
         usePlatformDefaultWidth = false,

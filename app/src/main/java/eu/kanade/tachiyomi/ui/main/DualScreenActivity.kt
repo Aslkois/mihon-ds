@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.ui.main
 
-import mihon.app.di.appGraph
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
@@ -11,8 +10,8 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.Surface
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.activity.compose.LocalActivityResultRegistryOwner
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
@@ -33,6 +32,7 @@ import eu.kanade.tachiyomi.ui.reader.input.ReaderInputCaptureRegistry
 import eu.kanade.tachiyomi.util.view.setComposeContent
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import mihon.app.di.appGraph
 import mihon.core.dualscreen.DualScreenState
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
@@ -75,7 +75,7 @@ class DualScreenActivity : BaseActivity() {
                 LocalActivityResultRegistryOwner provides this,
                 DualScreenState.LocalNavigateUp provides {
                     DualScreenState.close()
-                }
+                },
             ) {
                 Box(
                     modifier = Modifier
@@ -91,7 +91,7 @@ class DualScreenActivity : BaseActivity() {
                                 Modifier
                                     .fillMaxSize()
                                     .rotate(rotation)
-                            }
+                            },
                         ),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -115,11 +115,13 @@ class DualScreenActivity : BaseActivity() {
                                     }
                                 }
                             }
-                            
+
                             launch {
                                 DualScreenState.mainScreenEvents.collectLatest {
                                     val intent = Intent(this@DualScreenActivity, MainActivity::class.java)
-                                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                                    intent.addFlags(
+                                        Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT,
+                                    )
                                     startActivity(intent)
                                 }
                             }

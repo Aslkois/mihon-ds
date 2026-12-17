@@ -1,9 +1,8 @@
 package eu.kanade.tachiyomi.ui.reader.setting
 
-import androidx.lifecycle.viewModelScope
-import mihon.app.di.appGraph
 import android.view.KeyEvent
 import android.view.MotionEvent
+import androidx.lifecycle.viewModelScope
 import eu.kanade.tachiyomi.ui.reader.input.CapturedReaderInput
 import eu.kanade.tachiyomi.ui.reader.input.ReaderAction
 import eu.kanade.tachiyomi.ui.reader.input.ReaderInputCaptureController
@@ -16,6 +15,7 @@ import eu.kanade.tachiyomi.ui.reader.input.ReaderInputProfile
 import eu.kanade.tachiyomi.ui.reader.input.ReaderInputProfileResolver
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
+import mihon.app.di.appGraph
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 

@@ -22,7 +22,7 @@ import kotlinx.coroutines.withContext
 import java.io.BufferedInputStream
 
 class ReaderPagePreviewAdapter(
-    private val onPageClick: (ReaderPage) -> Unit
+    private val onPageClick: (ReaderPage) -> Unit,
 ) : RecyclerView.Adapter<ReaderPagePreviewAdapter.PagePreviewHolder>() {
 
     private var pages: List<ReaderPage> = emptyList()

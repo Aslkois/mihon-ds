@@ -10,10 +10,10 @@ import android.graphics.Color
 import android.hardware.display.DisplayManager
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.Display
 import android.view.KeyEvent
 import android.view.MotionEvent
-import android.os.SystemClock
 import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -116,9 +116,9 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import logcat.LogPriority
-import mihon.core.dualscreen.DualScreenState
 import mihon.app.di.AppGraph
 import mihon.app.di.appGraph
+import mihon.core.dualscreen.DualScreenState
 import mihon.core.metro.metroGraph
 import mihon.core.migration.Migrator
 import mihon.domain.database.repository.DatabaseRepository
@@ -422,7 +422,7 @@ class MainActivity : BaseActivity() {
     private fun checkAndStartDualScreenActivity() {
         val displayManager = getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
         val targetId = preferences.secondaryDisplayId().get()
-        
+
         // Try to find the user's preferred display, otherwise fallback to the first external one
         var presentationDisplay = if (targetId != -1 && targetId != Display.DEFAULT_DISPLAY) {
             displayManager.getDisplay(targetId)
@@ -431,9 +431,9 @@ class MainActivity : BaseActivity() {
         }
 
         if (presentationDisplay == null) {
-            presentationDisplay = displayManager.displays.find { 
-                it.displayId != Display.DEFAULT_DISPLAY && 
-                it.state != Display.STATE_OFF 
+            presentationDisplay = displayManager.displays.find {
+                it.displayId != Display.DEFAULT_DISPLAY &&
+                    it.state != Display.STATE_OFF
             }
         }
 

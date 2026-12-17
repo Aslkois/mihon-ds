@@ -1,6 +1,5 @@
 package eu.kanade.presentation.more.settings.screen
 
-import mihon.app.di.appGraph
 import android.content.Context
 import android.hardware.display.DisplayManager
 import android.view.Display
@@ -11,6 +10,7 @@ import androidx.compose.runtime.remember
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
+import mihon.app.di.appGraph
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
@@ -141,7 +141,7 @@ object SettingsSpanningScreen : SearchableSettings {
                     stringResource(MR.strings.pref_dual_screen_no_secondary_display)
                 },
                 visible = hasSecondaryDisplay,
-            )
+            ),
         )
 
         // Only show sub-options if Dual-screen mode is actually enabled
@@ -151,7 +151,7 @@ object SettingsSpanningScreen : SearchableSettings {
                     preference = basePref.alwaysShowDashboard(),
                     title = stringResource(MR.strings.pref_always_show_dashboard),
                     subtitle = stringResource(MR.strings.pref_always_show_dashboard_summary),
-                )
+                ),
             )
             items.add(
                 Preference.PreferenceItem.SliderPreference(
@@ -162,7 +162,7 @@ object SettingsSpanningScreen : SearchableSettings {
                     title = stringResource(MR.strings.pref_secondary_display_scroll_sensitivity),
                     subtitle = stringResource(MR.strings.pref_secondary_display_scroll_sensitivity_summary),
                     valueText = { numberFormat.format(it / 100f) },
-                )
+                ),
             )
             items.add(
                 Preference.PreferenceItem.ListPreference(
@@ -170,14 +170,14 @@ object SettingsSpanningScreen : SearchableSettings {
                     entries = displayLabels.toMap(),
                     title = stringResource(MR.strings.pref_secondary_display_id),
                     subtitle = stringResource(MR.strings.pref_secondary_display_id_summary),
-                )
+                ),
             )
             items.add(
                 Preference.PreferenceItem.SwitchPreference(
                     preference = basePref.swapPresentationRotation(),
                     title = stringResource(MR.strings.pref_swap_presentation_rotation),
                     subtitle = stringResource(MR.strings.pref_swap_presentation_rotation_summary),
-                )
+                ),
             )
         }
 

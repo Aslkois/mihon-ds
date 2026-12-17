@@ -1,8 +1,7 @@
 package eu.kanade.tachiyomi.ui.more
 
-import mihon.app.di.appGraph
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
+import android.content.Context
+import android.view.Display
 import androidx.compose.animation.graphics.res.animatedVectorResource
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.runtime.Composable
@@ -11,8 +10,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import android.content.Context
-import android.view.Display
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cafe.adriel.voyager.navigator.LocalNavigator
@@ -43,11 +40,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
-import mihon.core.dualscreen.DualScreenState
 import kotlinx.coroutines.launch
+import mihon.app.di.appGraph
+import mihon.core.dualscreen.DualScreenState
 import mihon.feature.support.SupportUsScreen
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
+import uy.kohesive.injekt.Injekt
+import uy.kohesive.injekt.api.get
 
 data object MoreTab : Tab {
 
@@ -131,7 +131,9 @@ class MoreViewModel(
     val downloadQueueState: StateFlow<DownloadQueueState> = _downloadQueueState.asStateFlow()
 
     init {
-        val displayManager = Injekt.get<android.app.Application>().getSystemService(Context.DISPLAY_SERVICE) as android.hardware.display.DisplayManager
+        val displayManager = Injekt.get<android.app.Application>().getSystemService(
+            Context.DISPLAY_SERVICE,
+        ) as android.hardware.display.DisplayManager
         _detectedDisplays.value = displayManager.displays
             .filter { it.displayId != Display.DEFAULT_DISPLAY }
             .map { it.displayId }
