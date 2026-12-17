@@ -43,7 +43,7 @@ android {
     defaultConfig {
         applicationId = "app.mihon.ds"
 
-        versionCode = 21
+        versionCode = 39
         versionName = "0.1.7"
 
         buildConfigField("boolean", "TELEMETRY_INCLUDED", "${Config.includeTelemetry}")

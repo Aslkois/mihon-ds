@@ -275,7 +275,7 @@ class ReaderControlsPresentation(
                 btnNextChapter.isEnabled = state.viewerChapters?.nextChapter != null
 
                 val resolvedMode = ReadingMode.fromPreference(activity.viewModel.getMangaReadingMode())
-                btnDisplayMode.setImageResource(resolvedMode.iconRes)
+                btnDisplayMode.setImageResource(R.drawable.ic_reader_default_24dp)
                 btnDisplayMode.imageTintList = ColorStateList.valueOf(Color.WHITE)
 
                 val isRtl = resolvedMode == ReadingMode.RIGHT_TO_LEFT

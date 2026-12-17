@@ -62,6 +62,8 @@ class UpcomingScreen : Screen() {
         UpcomingScreenContent(
             state = state,
             setSelectedYearMonth = viewModel::setSelectedYearMonth,
+            hasActiveFilters = state.hasActiveFilters,
+            onClickFilter = viewModel::showFilterDialog,
             onClickUpcoming = {
                 val preferences = Injekt.get<android.content.Context>().appGraph.basePreferences
                 if (preferences.enableDualScreenMode().get()) {

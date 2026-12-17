@@ -183,7 +183,7 @@ class Kitsu(id: Long) : BaseTracker(id, "Kitsu"), DeletableTracker {
     }
 
     override suspend fun fetchRemoteTrack(track: Track): Track? {
-        val remoteTrack = api.findLibManga(track, getUserId()) ?: return null
+        val remoteTrack = api.findLibManga(track) ?: return null
         track.copyPersonalFrom(remoteTrack)
         track.remote_id = remoteTrack.remote_id
         track.library_id = remoteTrack.library_id

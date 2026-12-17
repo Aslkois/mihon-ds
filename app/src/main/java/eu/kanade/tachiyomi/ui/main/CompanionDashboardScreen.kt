@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.main
 
+import androidx.lifecycle.viewModelScope
 import mihon.app.di.appGraph
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -43,9 +44,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import cafe.adriel.voyager.core.model.StateScreenModel
-import cafe.adriel.voyager.core.model.rememberScreenModel
-import cafe.adriel.voyager.core.model.screenModelScope
 import cafe.adriel.voyager.core.screen.Screen
 import coil3.compose.AsyncImage
 import eu.kanade.presentation.components.relativeDateText
@@ -67,13 +65,13 @@ import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.ZonedDateTime
+import kotlin.time.Duration.Companion.days
 
 object CompanionDashboardScreen : Screen {
 
     @Composable
     override fun Content() {
-        val screenModel = rememberScreenModel { CompanionDashboardScreenModel() }
+        val screenModel = androidx.lifecycle.viewmodel.compose.viewModel<CompanionDashboardScreenModel>()
         val state = screenModel.state.collectAsState().value
 
         Box(modifier = Modifier.fillMaxSize()) {
@@ -345,7 +343,7 @@ object CompanionDashboardScreen : Screen {
                         )
                     }
                     Text(
-                        text = relativeDateText(history.readAt?.time?.toLocalDate()),
+                        text = relativeDateText(history.readAt?.toLocalDate()),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -397,15 +395,17 @@ class CompanionDashboardScreenModel(
     private val getHistory: GetHistory = Injekt.get<android.content.Context>().appGraph.getHistory,
     private val getUpdates: GetUpdates = Injekt.get<android.content.Context>().appGraph.getUpdates,
     private val downloadManager: eu.kanade.tachiyomi.data.download.DownloadManager = Injekt.get<android.content.Context>().appGraph.downloadManager,
-) : StateScreenModel<CompanionDashboardScreenModel.State>(State()) {
+) : androidx.lifecycle.ViewModel() {
+    private val mutableState = kotlinx.coroutines.flow.MutableStateFlow(State())
+    val state = mutableState
 
     init {
-        screenModelScope.launch {
+        viewModelScope.launch {
             getHistory.subscribe("")
                 .collectLatest { history ->
                     val lastRead = history.firstOrNull()
                     val todayStart = LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
-                    val dailyCount = history.count { (it.readAt?.time ?: 0L) >= todayStart }
+                    val dailyCount = history.count { (it.readAt?.toEpochMilliseconds() ?: 0L) >= todayStart }
                     
                     mutableState.update { 
                         it.copy(
@@ -417,20 +417,22 @@ class CompanionDashboardScreenModel(
                 }
         }
 
-        screenModelScope.launch {
-            val limit = ZonedDateTime.now().minusDays(7).toInstant()
+        viewModelScope.launch {
+            val limit = kotlin.time.Clock.System.now() - 7.days
             getUpdates.subscribe(
                 instant = limit,
                 unread = null,
                 started = null,
                 bookmarked = null,
-                hideExcludedScanlators = false
+                hideExcludedScanlators = false,
+                includedCategories = emptyList(),
+                excludedCategories = emptyList(),
             ).collectLatest { updates ->
                 mutableState.update { it.copy(recentUpdates = updates.take(10)) }
             }
         }
 
-        screenModelScope.launch {
+        viewModelScope.launch {
             downloadManager.queueState.collectLatest { downloads ->
                 mutableState.update { it.copy(downloadQueue = downloads) }
             }

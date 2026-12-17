@@ -299,7 +299,7 @@ data class BrowseSourceScreen(
                             navigator.push(MangaScreen(it.id))
                         }
                     },
-                    onMigrate = { viewModel.setDialog(BrowseSourceScreenModel.Dialog.Migrate(dialog.manga, it)) },
+                    onMigrate = { viewModel.setDialog(BrowseSourceViewModel.Dialog.Migrate(dialog.manga, it)) },
                 )
             }
 

@@ -15,7 +15,7 @@ class ExtensionStoreRestorer(
     ) {
         extensionStoreRepository.upsert(
             ExtensionStore(
-                indexUrl = backupStore.indexUrl,
+                indexUrl = backupStore.restoredIndexUrl,
                 name = backupStore.name,
                 badgeLabel = backupStore.badgeLabel ?: backupStore.name,
                 signingKey = backupStore.signingKey,

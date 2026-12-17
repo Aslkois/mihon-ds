@@ -53,9 +53,9 @@ class SyncChapterProgressWithTrackTest {
             tracker = TestTracker(notStartedStatuses = setOf(TestTracker.PLAN_TO_READ)),
         )
 
-        chapterRepository.updates shouldContainExactly listOf(
-            ChapterUpdate(id = 1, read = true),
-            ChapterUpdate(id = 2, read = true),
+        chapterRepository.updates.map { it.id to it.read } shouldContainExactly listOf(
+            1L to true,
+            2L to true,
         )
     }
 
@@ -75,9 +75,9 @@ class SyncChapterProgressWithTrackTest {
             tracker = TestTracker(notStartedStatuses = emptySet()),
         )
 
-        chapterRepository.updates shouldContainExactly listOf(
-            ChapterUpdate(id = 1, read = true),
-            ChapterUpdate(id = 2, read = true),
+        chapterRepository.updates.map { it.id to it.read } shouldContainExactly listOf(
+            1L to true,
+            2L to true,
         )
     }
 
@@ -99,9 +99,9 @@ class SyncChapterProgressWithTrackTest {
             tracker = TestTracker(notStartedStatuses = emptySet()),
         )
 
-        chapterRepository.updates shouldContainExactly listOf(
-            ChapterUpdate(id = 1, read = true),
-            ChapterUpdate(id = 2, read = true),
+        chapterRepository.updates.map { it.id to it.read } shouldContainExactly listOf(
+            1L to true,
+            2L to true,
         )
     }
 
@@ -159,9 +159,9 @@ class SyncChapterProgressWithTrackTest {
             tracker = EnhancedTestTracker(notStartedStatuses = emptySet()),
         )
 
-        chapterRepository.updates shouldContainExactly listOf(
-            ChapterUpdate(id = 1, read = true),
-            ChapterUpdate(id = 2, read = true),
+        chapterRepository.updates.map { it.id to it.read } shouldContainExactly listOf(
+            1L to true,
+            2L to true,
         )
     }
 
@@ -253,8 +253,8 @@ class SyncChapterProgressWithTrackTest {
             status = status,
             score = 0.0,
             remoteUrl = "",
-            startDate = 0,
-            finishDate = 0,
+            startDate = null,
+            finishDate = null,
             private = false,
         )
     }
@@ -264,7 +264,16 @@ class SyncChapterProgressWithTrackTest {
     ) : ChapterRepository {
         val updates = mutableListOf<ChapterUpdate>()
 
-        override suspend fun addAll(chapters: List<Chapter>): List<Chapter> = error("unused")
+        override suspend fun updateFromRemote(
+            removedIds: List<Long>,
+            added: List<Chapter>,
+            updated: List<tachiyomi.domain.chapter.model.ChapterRemoteUpdate>,
+        ): List<Chapter> = error("unused")
+
+        override suspend fun getChaptersByMangaIds(mangaIds: List<Long>): Map<Long, List<Chapter>> = error("unused")
+
+        override suspend fun getChapterSummaryByMangaId(mangaId: Long): tachiyomi.domain.chapter.model.ChapterSummary =
+            error("unused")
 
         override suspend fun update(chapterUpdate: ChapterUpdate) {
             updates += chapterUpdate
@@ -273,8 +282,6 @@ class SyncChapterProgressWithTrackTest {
         override suspend fun updateAll(chapterUpdates: List<ChapterUpdate>) {
             updates += chapterUpdates
         }
-
-        override suspend fun removeChaptersWithIds(chapterIds: List<Long>) = error("unused")
 
         override suspend fun getChapterByMangaId(mangaId: Long, applyScanlatorFilter: Boolean): List<Chapter> {
             return chapters
@@ -299,6 +306,10 @@ class SyncChapterProgressWithTrackTest {
     private class FakeTrackRepository : TrackRepository {
         val inserted = mutableListOf<Track>()
 
+        override suspend fun getTracks(): List<Track> = error("unused")
+
+        override suspend fun getTracksByMangaIds(mangaIds: List<Long>): Map<Long, List<Track>> = error("unused")
+
         override suspend fun getTrackById(id: Long): Track? = error("unused")
 
         override suspend fun getTracksByMangaId(mangaId: Long): List<Track> = error("unused")
@@ -309,11 +320,11 @@ class SyncChapterProgressWithTrackTest {
 
         override suspend fun delete(mangaId: Long, trackerId: Long) = error("unused")
 
-        override suspend fun insert(track: Track) {
+        override suspend fun upsert(track: Track) {
             inserted += track
         }
 
-        override suspend fun insertAll(tracks: List<Track>) {
+        override suspend fun upsertAll(tracks: List<Track>) {
             inserted += tracks
         }
     }
@@ -321,7 +332,7 @@ class SyncChapterProgressWithTrackTest {
     private open class TestTracker(
         private val notStartedStatuses: Set<Long>,
         val updates: MutableList<DbTrack> = mutableListOf(),
-    ) : Tracker {
+    ) : Tracker by eu.kanade.test.DummyTracker(1L, "TestTracker") {
 
         override val id: Long = 1
         override val name: String = "TestTracker"

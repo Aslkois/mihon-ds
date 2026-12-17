@@ -1,10 +1,9 @@
 package eu.kanade.tachiyomi.ui.reader.setting
 
+import androidx.lifecycle.viewModelScope
 import mihon.app.di.appGraph
 import android.view.KeyEvent
 import android.view.MotionEvent
-import cafe.adriel.voyager.core.model.ScreenModel
-import cafe.adriel.voyager.core.model.screenModelScope
 import eu.kanade.tachiyomi.ui.reader.input.CapturedReaderInput
 import eu.kanade.tachiyomi.ui.reader.input.ReaderAction
 import eu.kanade.tachiyomi.ui.reader.input.ReaderInputCaptureController
@@ -23,7 +22,7 @@ import uy.kohesive.injekt.api.get
 class ReaderInputSettingsScreenModel(
     val preferences: ReaderPreferences = Injekt.get<android.content.Context>().appGraph.readerPreferences,
     private val inputCaptureController: ReaderInputCaptureController = ReaderInputCaptureController(),
-) : ScreenModel {
+) : androidx.lifecycle.ViewModel() {
 
     private val readerInputProfilePreference = preferences.readerInputProfile()
 
@@ -31,7 +30,7 @@ class ReaderInputSettingsScreenModel(
 
     val readerInputProfile = readerInputProfilePreference
         .changes()
-        .stateIn(screenModelScope, SharingStarted.Lazily, readerInputProfilePreference.get())
+        .stateIn(viewModelScope, SharingStarted.Lazily, readerInputProfilePreference.get())
 
     fun startInputCapture(layer: ReaderInputLayer?, action: ReaderAction) {
         inputCaptureController.startCapture(layer, action)

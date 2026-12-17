@@ -92,7 +92,7 @@ class SyncChapterProgressWithTrack(
                 chapter.chapterNumber >= lastCheckChapter && chapter.chapterNumber <= remoteTrack.lastChapterRead
             }
             .filter { chapter -> !chapter.read }
-            .map { ChapterUpdate(id = it.id, read = true) }
+            .map { ChapterUpdate(it.id) { read = true } }
 
         if (chapterUpdates.isNotEmpty()) {
             updateChapter.awaitAll(chapterUpdates)

@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.reader
 
+import eu.kanade.presentation.reader.components.ChapterNavigatorType
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import android.app.Presentation
@@ -348,7 +349,9 @@ class ReaderPresentation(
                     onOpenInWebView = null,
                     onOpenInBrowser = null,
                     onShare = null,
-                    viewer = null,
+                    chapterNavigatorType = if (readingMode == ReadingMode.RIGHT_TO_LEFT) ChapterNavigatorType.HORIZONTAL_RTL else ChapterNavigatorType.HORIZONTAL_LTR,
+                    verticalNavigatorHeight = 1f,
+                    onPageIndexChangeFinished = {},
                     onNextChapter = { activity.loadNextChapter() },
                     enabledNext = state.viewerChapters?.nextChapter != null,
                     onPreviousChapter = { activity.loadPreviousChapter() },
@@ -567,7 +570,7 @@ class ReaderPresentation(
         } else {
             val loader = page.chapter.pageLoader
             if (loader != null && (status is Page.State.Queue || status is Page.State.LoadPage)) {
-                launch(Dispatchers.IO) {
+                lifecycleScope.launch(Dispatchers.IO) {
                     loader.loadPage(page)
                 }
             }

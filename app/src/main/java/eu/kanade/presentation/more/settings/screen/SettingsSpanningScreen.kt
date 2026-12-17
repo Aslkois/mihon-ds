@@ -81,11 +81,10 @@ object SettingsSpanningScreen : SearchableSettings {
             title = stringResource(MR.strings.pref_hinge_gap),
             preferenceItems = listOf(
                 Preference.PreferenceItem.SliderPreference(
-                    value = manualHingeGap,
+                    preference = readerPref.manualHingeGap(),
                     valueRange = 0..200,
                     title = stringResource(MR.strings.pref_hinge_gap),
-                    valueString = "${manualHingeGap}px",
-                    onValueChanged = { readerPref.manualHingeGap().set(it) },
+                    valueText = { "${it}px" },
                 ),
                 Preference.PreferenceItem.InfoPreference(
                     title = stringResource(MR.strings.pref_hinge_presets),
@@ -141,7 +140,7 @@ object SettingsSpanningScreen : SearchableSettings {
                 } else {
                     stringResource(MR.strings.pref_dual_screen_no_secondary_display)
                 },
-                enabled = hasSecondaryDisplay,
+                visible = hasSecondaryDisplay,
             )
         )
 
@@ -156,14 +155,13 @@ object SettingsSpanningScreen : SearchableSettings {
             )
             items.add(
                 Preference.PreferenceItem.SliderPreference(
-                    value = secondaryDisplayScrollSensitivity,
+                    preference = secondaryDisplayScrollSensitivityPref,
                     valueRange = ReaderPreferences.let {
                         it.SECONDARY_DISPLAY_SCROLL_SENSITIVITY_MIN..it.SECONDARY_DISPLAY_SCROLL_SENSITIVITY_MAX
                     },
                     title = stringResource(MR.strings.pref_secondary_display_scroll_sensitivity),
                     subtitle = stringResource(MR.strings.pref_secondary_display_scroll_sensitivity_summary),
-                    valueString = numberFormat.format(secondaryDisplayScrollSensitivity / 100f),
-                    onValueChanged = { secondaryDisplayScrollSensitivityPref.set(it) },
+                    valueText = { numberFormat.format(it / 100f) },
                 )
             )
             items.add(

@@ -34,6 +34,7 @@ class AppUpdateChecker(
             result
         }
     }
+}
 
 val GITHUB_REPO: String by lazy {
     if (isNightlyBuildType) {
@@ -42,8 +43,6 @@ val GITHUB_REPO: String by lazy {
         "mis0suppe/mihon-ds"
     }
 }
-
-val GITHUB_REPO: String = AppUpdateChecker.GITHUB_REPO
 
 val RELEASE_TAG: String by lazy {
     if (isNightlyBuildType) {

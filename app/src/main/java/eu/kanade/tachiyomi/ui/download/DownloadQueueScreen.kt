@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.download
 
+import mihon.core.dualscreen.DualScreenState
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding

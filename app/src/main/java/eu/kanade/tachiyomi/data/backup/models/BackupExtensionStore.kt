@@ -11,10 +11,18 @@ class BackupExtensionStore(
     @ProtoNumber(3) var badgeLabel: String?,
     @ProtoNumber(5) var signingKey: String,
     @ProtoNumber(4) var contactWebsite: String,
-    @ProtoNumber(6) var contactDiscord: String?,
-    @ProtoNumber(7) var isLegacy: Boolean?,
-    @ProtoNumber(8) var extensionListUrl: String?,
-)
+    @ProtoNumber(6) var contactDiscord: String? = null,
+    @ProtoNumber(7) var isLegacy: Boolean? = null,
+    @ProtoNumber(8) var extensionListUrl: String? = null,
+) {
+    // DS 0.1.6 stored a base URL in field 1 and had no legacy flag (field 7).
+    val restoredIndexUrl: String
+        get() = if (isLegacy == null && !indexUrl.endsWith("/repo.json")) {
+            indexUrl.trimEnd('/') + "/repo.json"
+        } else {
+            indexUrl
+        }
+}
 
 val backupExtensionStoreMapper = { store: ExtensionStore ->
     BackupExtensionStore(

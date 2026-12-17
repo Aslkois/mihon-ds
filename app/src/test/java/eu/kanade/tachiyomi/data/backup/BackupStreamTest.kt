@@ -30,6 +30,22 @@ class BackupStreamTest {
     private val parser = ProtoBuf
 
     @Test
+    fun `reads DS 0_1_6 progress and legacy extension repository`() {
+        // Fixed protobuf payload including the removed manga and chapter sync fields.
+        val bytes = java.util.Base64.getDecoder().decode(
+            "CiYIZRICL20aBFRob3KCAREKAi9jEgNPbmUoATAHWHtgA9AGAegGAtIGOAoTaHR0cHM6Ly9leGFtcGxlLm9yZxIEVGVzdBoBVCITaHR0cHM6Ly9leGFtcGxlLm9yZyoDYWJj",
+        )
+        val (entries, metadata) = read(bytes)
+        val manga = entries.single()
+        manga.title shouldBe "Thor"
+        manga.chapters.single().bookmark shouldBe true
+        manga.chapters.single().lastPageRead shouldBe 7L
+        val store = metadata.backupExtensionStores.single()
+        store.restoredIndexUrl shouldBe "https://example.org/repo.json"
+        store.signingKey shouldBe "abc"
+    }
+
+    @Test
     fun `writer output is the plain encoding`() {
         val backup = backup()
 

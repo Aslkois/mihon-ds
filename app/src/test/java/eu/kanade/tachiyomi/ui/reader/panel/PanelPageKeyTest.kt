@@ -1,6 +1,6 @@
 package eu.kanade.tachiyomi.ui.reader.panel
 
-import eu.kanade.tachiyomi.data.database.models.ChapterImpl
+import tachiyomi.domain.chapter.model.Chapter
 import eu.kanade.tachiyomi.ui.reader.model.InsertPage
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
@@ -93,7 +93,7 @@ class PanelPageKeyTest {
     @Test
     fun `creates fallback key when chapter url and name are uninitialized`() {
         val page = ReaderPage(index = 0).apply {
-            chapter = ReaderChapter(ChapterImpl().apply { id = null })
+            chapter = ReaderChapter(Chapter.create())
         }
 
         val key = page.panelPageKey()
@@ -109,11 +109,7 @@ class PanelPageKeyTest {
         name: String,
     ): ReaderChapter {
         return ReaderChapter(
-            ChapterImpl().apply {
-                this.id = id
-                this.url = url
-                this.name = name
-            },
+            Chapter.create().copy(id = id ?: -1L, url = url, name = name),
         )
     }
 }

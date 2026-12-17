@@ -905,7 +905,6 @@ class ReaderActivity : BaseActivity(), ReaderActionTarget {
     fun AppBars(state: ReaderViewModel.State) {
         val isHttpSource = state.source is HttpSource
 
-        val isHttpSource = viewModel.getSource() is HttpSource
         val dsModeEnabled by preferences.enableDualScreenMode().collectAsState()
 
         val cropBorderPaged by readerPreferences.cropBorders.collectAsState()

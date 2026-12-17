@@ -139,6 +139,7 @@ class MangaViewModel(
     private val updateMangaFromRemote: UpdateMangaFromRemote,
     private val sourceManager: SourceManager,
     private val refreshTracks: RefreshTracks,
+    private val trackPreferences: TrackPreferences,
     private val coverCache: CoverCache,
 ) : ViewModel() {
 
