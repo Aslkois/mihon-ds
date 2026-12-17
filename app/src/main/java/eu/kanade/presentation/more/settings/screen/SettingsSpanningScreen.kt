@@ -10,9 +10,7 @@ import androidx.compose.runtime.remember
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
-import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toImmutableList
-import kotlinx.collections.immutable.toImmutableMap
+import mihon.app.di.appGraph
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
@@ -28,8 +26,8 @@ object SettingsSpanningScreen : SearchableSettings {
 
     @Composable
     override fun getPreferences(): List<Preference> {
-        val basePref = remember { Injekt.get<BasePreferences>() }
-        val readerPref = remember { Injekt.get<ReaderPreferences>() }
+        val basePref = remember { Injekt.get<android.content.Context>().appGraph.basePreferences }
+        val readerPref = remember { Injekt.get<android.content.Context>().appGraph.readerPreferences }
         val context = remember { Injekt.get<android.app.Application>() }
 
         val dualScreenEnabled by basePref.enableDualScreenMode().collectAsState()
@@ -45,7 +43,7 @@ object SettingsSpanningScreen : SearchableSettings {
     private fun getReaderGroup(readerPref: ReaderPreferences): Preference.PreferenceGroup {
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.side_by_side_view),
-            preferenceItems = persistentListOf(
+            preferenceItems = listOf(
                 Preference.PreferenceItem.SwitchPreference(
                     preference = readerPref.sideBySideMode(),
                     title = stringResource(MR.strings.side_by_side_view),
@@ -81,13 +79,12 @@ object SettingsSpanningScreen : SearchableSettings {
 
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.pref_hinge_gap),
-            preferenceItems = persistentListOf(
+            preferenceItems = listOf(
                 Preference.PreferenceItem.SliderPreference(
-                    value = manualHingeGap,
+                    preference = readerPref.manualHingeGap(),
                     valueRange = 0..200,
                     title = stringResource(MR.strings.pref_hinge_gap),
-                    valueString = "${manualHingeGap}px",
-                    onValueChanged = { readerPref.manualHingeGap().set(it) },
+                    valueText = { "${it}px" },
                 ),
                 Preference.PreferenceItem.InfoPreference(
                     title = stringResource(MR.strings.pref_hinge_presets),
@@ -143,8 +140,8 @@ object SettingsSpanningScreen : SearchableSettings {
                 } else {
                     stringResource(MR.strings.pref_dual_screen_no_secondary_display)
                 },
-                enabled = hasSecondaryDisplay,
-            )
+                visible = hasSecondaryDisplay,
+            ),
         )
 
         // Only show sub-options if Dual-screen mode is actually enabled
@@ -154,40 +151,39 @@ object SettingsSpanningScreen : SearchableSettings {
                     preference = basePref.alwaysShowDashboard(),
                     title = stringResource(MR.strings.pref_always_show_dashboard),
                     subtitle = stringResource(MR.strings.pref_always_show_dashboard_summary),
-                )
+                ),
             )
             items.add(
                 Preference.PreferenceItem.SliderPreference(
-                    value = secondaryDisplayScrollSensitivity,
+                    preference = secondaryDisplayScrollSensitivityPref,
                     valueRange = ReaderPreferences.let {
                         it.SECONDARY_DISPLAY_SCROLL_SENSITIVITY_MIN..it.SECONDARY_DISPLAY_SCROLL_SENSITIVITY_MAX
                     },
                     title = stringResource(MR.strings.pref_secondary_display_scroll_sensitivity),
                     subtitle = stringResource(MR.strings.pref_secondary_display_scroll_sensitivity_summary),
-                    valueString = numberFormat.format(secondaryDisplayScrollSensitivity / 100f),
-                    onValueChanged = { secondaryDisplayScrollSensitivityPref.set(it) },
-                )
+                    valueText = { numberFormat.format(it / 100f) },
+                ),
             )
             items.add(
                 Preference.PreferenceItem.ListPreference(
                     preference = basePref.secondaryDisplayId(),
-                    entries = displayLabels.toImmutableMap(),
+                    entries = displayLabels.toMap(),
                     title = stringResource(MR.strings.pref_secondary_display_id),
                     subtitle = stringResource(MR.strings.pref_secondary_display_id_summary),
-                )
+                ),
             )
             items.add(
                 Preference.PreferenceItem.SwitchPreference(
                     preference = basePref.swapPresentationRotation(),
                     title = stringResource(MR.strings.pref_swap_presentation_rotation),
                     subtitle = stringResource(MR.strings.pref_swap_presentation_rotation_summary),
-                )
+                ),
             )
         }
 
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.pref_category_secondary_display),
-            preferenceItems = items.toImmutableList(),
+            preferenceItems = items.toList(),
         )
     }
 }

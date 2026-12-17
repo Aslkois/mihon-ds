@@ -11,8 +11,6 @@ import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
@@ -25,7 +23,7 @@ import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.chapter.model.ChapterUpdate
 import tachiyomi.domain.chapter.repository.ChapterRepository
 import tachiyomi.domain.track.interactor.GetTracks
-import tachiyomi.domain.track.interactor.InsertTrack
+import tachiyomi.domain.track.interactor.UpsertTrack
 import tachiyomi.domain.track.model.Track
 import tachiyomi.domain.track.repository.TrackRepository
 import eu.kanade.tachiyomi.data.database.models.Track as DbTrack
@@ -55,9 +53,9 @@ class RefreshTracksTest {
         tracker.refreshCalls shouldBe 0
         tracker.remoteUpdates.shouldBeEmpty()
         trackRepository.inserted.map { it.lastChapterRead } shouldContainExactly listOf(2.0)
-        chapterRepository.updates shouldContainExactly listOf(
-            ChapterUpdate(id = 1, read = true),
-            ChapterUpdate(id = 2, read = true),
+        chapterRepository.updates.map { it.id to it.read } shouldContainExactly listOf(
+            1L to true,
+            2L to true,
         )
     }
 
@@ -149,10 +147,10 @@ class RefreshTracksTest {
         return RefreshTracks(
             getTracks = GetTracks(trackRepository),
             trackerManager = trackerManager,
-            insertTrack = InsertTrack(trackRepository),
+            upsertTrack = UpsertTrack(trackRepository),
             syncChapterProgressWithTrack = SyncChapterProgressWithTrack(
                 updateChapter = UpdateChapter(chapterRepository),
-                insertTrack = InsertTrack(trackRepository),
+                upsertTrack = UpsertTrack(trackRepository),
                 getChaptersByMangaId = GetChaptersByMangaId(chapterRepository),
             ),
         )
@@ -189,8 +187,8 @@ class RefreshTracksTest {
             status = status,
             score = 0.0,
             remoteUrl = "",
-            startDate = 0,
-            finishDate = 0,
+            startDate = null,
+            finishDate = null,
             private = false,
         )
     }
@@ -200,7 +198,16 @@ class RefreshTracksTest {
     ) : ChapterRepository {
         val updates = mutableListOf<ChapterUpdate>()
 
-        override suspend fun addAll(chapters: List<Chapter>): List<Chapter> = error("unused")
+        override suspend fun updateFromRemote(
+            removedIds: List<Long>,
+            added: List<Chapter>,
+            updated: List<tachiyomi.domain.chapter.model.ChapterRemoteUpdate>,
+        ): List<Chapter> = error("unused")
+
+        override suspend fun getChaptersByMangaIds(mangaIds: List<Long>): Map<Long, List<Chapter>> = error("unused")
+
+        override suspend fun getChapterSummaryByMangaId(mangaId: Long): tachiyomi.domain.chapter.model.ChapterSummary =
+            error("unused")
 
         override suspend fun update(chapterUpdate: ChapterUpdate) {
             updates += chapterUpdate
@@ -209,8 +216,6 @@ class RefreshTracksTest {
         override suspend fun updateAll(chapterUpdates: List<ChapterUpdate>) {
             updates += chapterUpdates
         }
-
-        override suspend fun removeChaptersWithIds(chapterIds: List<Long>) = error("unused")
 
         override suspend fun getChapterByMangaId(mangaId: Long, applyScanlatorFilter: Boolean): List<Chapter> {
             return chapters
@@ -237,6 +242,10 @@ class RefreshTracksTest {
     ) : TrackRepository {
         val inserted = mutableListOf<Track>()
 
+        override suspend fun getTracks(): List<Track> = error("unused")
+
+        override suspend fun getTracksByMangaIds(mangaIds: List<Long>): Map<Long, List<Track>> = error("unused")
+
         override suspend fun getTrackById(id: Long): Track? = error("unused")
 
         override suspend fun getTracksByMangaId(mangaId: Long): List<Track> = tracks
@@ -247,11 +256,11 @@ class RefreshTracksTest {
 
         override suspend fun delete(mangaId: Long, trackerId: Long) = error("unused")
 
-        override suspend fun insert(track: Track) {
+        override suspend fun upsert(track: Track) {
             inserted += track
         }
 
-        override suspend fun insertAll(tracks: List<Track>) {
+        override suspend fun upsertAll(tracks: List<Track>) {
             inserted += tracks
         }
     }
@@ -260,6 +269,8 @@ class RefreshTracksTest {
         private val remoteTrack: DbTrack?,
         private val fetchFailureCode: Int? = null,
     ) : BaseTracker(TRACKER_ID, "RecordingTracker") {
+        override suspend fun updateUserConfig() = Unit
+
         var refreshCalls = 0
         var fetchRemoteCalls = 0
         val remoteUpdates = mutableListOf<DbTrack>()
@@ -277,7 +288,7 @@ class RefreshTracksTest {
         override fun getRereadingStatus(): Long = READING
         override fun getCompletionStatus(): Long = COMPLETED
         override fun hasNotStartedReading(status: Long): Boolean = status == PLAN_TO_READ
-        override fun getScoreList(): ImmutableList<String> = persistentListOf()
+        override fun getScoreList(): List<String> = listOf()
         override fun get10PointScore(track: Track): Double = 0.0
         override fun indexToScore(index: Int): Double = 0.0
         override fun displayScore(track: Track): String = ""

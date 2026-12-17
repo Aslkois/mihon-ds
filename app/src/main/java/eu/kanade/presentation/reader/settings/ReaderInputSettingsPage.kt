@@ -41,8 +41,8 @@ import java.text.NumberFormat
 internal fun ColumnScope.ReaderInputSettingsPage(screenModel: ReaderInputSettingsScreenModel) {
     val profile by screenModel.readerInputProfile.collectAsState()
     val captureState by screenModel.inputCaptureState.collectAsState()
-    val volumeKeysEnabled by screenModel.preferences.readWithVolumeKeys().collectAsState()
-    val volumeKeysInverted by screenModel.preferences.readWithVolumeKeysInverted().collectAsState()
+    val volumeKeysEnabled by screenModel.preferences.readWithVolumeKeys.collectAsState()
+    val volumeKeysInverted by screenModel.preferences.readWithVolumeKeysInverted.collectAsState()
     val defaultOptions = ReaderInputDefaultOptions(
         volumeKeysEnabled = volumeKeysEnabled,
         volumeKeysInverted = volumeKeysInverted,

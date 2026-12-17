@@ -3,11 +3,9 @@ package eu.kanade.presentation.more.settings.screen
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import cafe.adriel.voyager.core.model.rememberScreenModel
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.reader.settings.ReaderInputSettingsPage
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderInputSettingsScreenModel
-import kotlinx.collections.immutable.persistentListOf
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -19,12 +17,12 @@ object SettingsReaderControlsScreen : SearchableSettings {
 
     @Composable
     override fun getPreferences(): List<Preference> {
-        return persistentListOf(
+        return listOf(
             Preference.PreferenceItem.CustomPreference(
                 title = stringResource(MR.strings.reader_controls),
                 subtitle = stringResource(MR.strings.reader_controls_summary),
                 content = {
-                    val screenModel = rememberScreenModel { ReaderInputSettingsScreenModel() }
+                    val screenModel = androidx.lifecycle.viewmodel.compose.viewModel<ReaderInputSettingsScreenModel>()
                     Column {
                         ReaderInputSettingsPage(screenModel)
                     }

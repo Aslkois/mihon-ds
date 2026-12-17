@@ -1,0 +1,41 @@
+name: Thor ARM64
+on:
+  workflow_dispatch:
+  push:
+    branches: ['upstream/**', main]
+permissions:
+  contents: read
+concurrency:
+  group: thor-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  thor:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6
+      - name: Build ARM64 release
+        run: ./gradlew :app:assembleRelease -Pdist=ci
+      - name: Verify APK
+        run: |
+          apk=app/build/outputs/apk/release/app-arm64-v8a-release.apk
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          "$tools/apksigner" verify --print-certs "$apk"
+          "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging"
+          grep -F "package: name='app.mihon.ds'" "$RUNNER_TEMP/badging"
+          grep -Fx "native-code: 'arm64-v8a'" "$RUNNER_TEMP/badging"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Mihon-DS-ARM64-${{ github.sha }}
+          path: app/build/outputs/apk/release/app-arm64-v8a-release.apk
+          if-no-files-found: error
+      - name: Run tests and check migrations
+        if: success() || failure()
+        run: ./gradlew testDebugUnitTest verifySqlDelightMigration --continue

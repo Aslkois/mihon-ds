@@ -38,22 +38,23 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import cafe.adriel.voyager.core.model.StateScreenModel
-import cafe.adriel.voyager.core.model.rememberScreenModel
-import cafe.adriel.voyager.core.model.screenModelScope
+import androidx.lifecycle.viewModelScope
 import cafe.adriel.voyager.core.screen.Screen
 import coil3.compose.AsyncImage
 import eu.kanade.presentation.components.relativeDateText
 import eu.kanade.presentation.manga.components.MangaCover
 import eu.kanade.presentation.util.formatChapterNumber
+import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.util.lang.toLocalDate
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import mihon.app.di.appGraph
 import mihon.core.dualscreen.DualScreenState
 import tachiyomi.domain.history.interactor.GetHistory
 import tachiyomi.domain.history.model.HistoryWithRelations
@@ -66,13 +67,13 @@ import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.ZonedDateTime
+import kotlin.time.Duration.Companion.days
 
 object CompanionDashboardScreen : Screen {
 
     @Composable
     override fun Content() {
-        val screenModel = rememberScreenModel { CompanionDashboardScreenModel() }
+        val screenModel = androidx.lifecycle.viewmodel.compose.viewModel<CompanionDashboardScreenModel>()
         val state = screenModel.state.collectAsState().value
 
         Box(modifier = Modifier.fillMaxSize()) {
@@ -83,7 +84,7 @@ object CompanionDashboardScreen : Screen {
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .fillMaxSize()
-                        .alpha(0.15f)
+                        .alpha(0.15f),
                 )
                 Box(
                     modifier = Modifier
@@ -92,29 +93,29 @@ object CompanionDashboardScreen : Screen {
                             Brush.verticalGradient(
                                 colors = listOf(
                                     MaterialTheme.colorScheme.background.copy(alpha = 0.6f),
-                                    MaterialTheme.colorScheme.background
-                                )
-                            )
-                        )
+                                    MaterialTheme.colorScheme.background,
+                                ),
+                            ),
+                        ),
                 )
             }
 
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(24.dp)
+                verticalArrangement = Arrangement.spacedBy(24.dp),
             ) {
                 item {
                     Column {
                         Text(
                             text = "Companion Dashboard",
                             style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
                         )
                         Text(
                             text = "Your reading hub",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
@@ -142,8 +143,8 @@ object CompanionDashboardScreen : Screen {
                         SectionHeader(title = "Recent Updates")
                         Card(
                             colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                            )
+                                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                            ),
                         ) {
                             Column {
                                 val updates = state.recentUpdates.take(5)
@@ -153,7 +154,7 @@ object CompanionDashboardScreen : Screen {
                                     if (index < updates.size - 1) {
                                         HorizontalDivider(
                                             modifier = Modifier.padding(start = 60.dp),
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.1f)
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.1f),
                                         )
                                     }
                                 }
@@ -172,7 +173,7 @@ object CompanionDashboardScreen : Screen {
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.SemiBold,
             )
             Spacer(modifier = Modifier.height(8.dp))
         }
@@ -185,44 +186,44 @@ object CompanionDashboardScreen : Screen {
                 .fillMaxWidth()
                 .clickable { DualScreenState.openScreen(eu.kanade.tachiyomi.ui.download.DownloadQueueScreen) },
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f)
-            )
+                containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f),
+            ),
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             imageVector = Icons.Outlined.Download,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.secondary,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(20.dp),
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = "${downloads.size} items in queue",
-                            style = MaterialTheme.typography.titleSmall
+                            style = MaterialTheme.typography.titleSmall,
                         )
                     }
                     Text(
                         text = "View All",
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.primary,
                     )
                 }
                 Spacer(modifier = Modifier.height(12.dp))
                 LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     items(downloads.take(10)) { download ->
                         MangaCover.Square(
                             data = download.manga.asMangaCover(),
                             modifier = Modifier
                                 .size(40.dp)
-                                .clip(RoundedCornerShape(4.dp))
+                                .clip(RoundedCornerShape(4.dp)),
                         )
                     }
                     if (downloads.size > 10) {
@@ -232,13 +233,13 @@ object CompanionDashboardScreen : Screen {
                                     .size(40.dp)
                                     .background(
                                         MaterialTheme.colorScheme.surfaceVariant,
-                                        RoundedCornerShape(4.dp)
+                                        RoundedCornerShape(4.dp),
                                     ),
-                                contentAlignment = Alignment.Center
+                                contentAlignment = Alignment.Center,
                             ) {
                                 Text(
                                     text = "+${downloads.size - 10}",
-                                    style = MaterialTheme.typography.labelSmall
+                                    style = MaterialTheme.typography.labelSmall,
                                 )
                             }
                         }
@@ -252,51 +253,51 @@ object CompanionDashboardScreen : Screen {
     private fun StatsRow(dailyCount: Int, totalCount: Int) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             StatCard(
                 modifier = Modifier.weight(1f),
                 title = "Read Today",
                 value = dailyCount.toString(),
-                icon = Icons.Outlined.Schedule
+                icon = Icons.Outlined.Schedule,
             )
             StatCard(
                 modifier = Modifier.weight(1f),
                 title = "Total Read",
                 value = totalCount.toString(),
-                icon = Icons.Outlined.Book
+                icon = Icons.Outlined.Book,
             )
         }
     }
 
     @Composable
-    private fun StatCard(modifier: Modifier = Modifier, title: String, value: String, icon: androidx.compose.ui.graphics.vector.ImageVector) {
+    private fun StatCard(modifier: Modifier = Modifier, title: String, value: String, icon: ImageVector) {
         Card(
             modifier = modifier,
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
-            )
+                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
+            ),
         ) {
             Row(
                 modifier = Modifier.padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(24.dp),
                 )
                 Column(modifier = Modifier.padding(start = 12.dp)) {
                     Text(
                         text = value,
                         style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
                     )
                     Text(
                         text = title,
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
                     )
                 }
             }
@@ -309,22 +310,22 @@ object CompanionDashboardScreen : Screen {
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable { DualScreenState.openScreen(eu.kanade.tachiyomi.ui.manga.MangaScreen(history.mangaId)) },
-            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
         ) {
             Row(
-                modifier = Modifier.height(140.dp)
+                modifier = Modifier.height(140.dp),
             ) {
                 MangaCover.Book(
                     data = history.coverData,
                     modifier = Modifier
                         .fillMaxWidth(0.3f)
-                        .height(140.dp)
+                        .height(140.dp),
                 )
                 Column(
                     modifier = Modifier
                         .padding(16.dp)
                         .weight(1f),
-                    verticalArrangement = Arrangement.SpaceBetween
+                    verticalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Column {
                         Text(
@@ -332,21 +333,24 @@ object CompanionDashboardScreen : Screen {
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
+                            overflow = TextOverflow.Ellipsis,
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = stringResource(MR.strings.display_mode_chapter, formatChapterNumber(history.chapterNumber)),
+                            text = stringResource(
+                                MR.strings.display_mode_chapter,
+                                formatChapterNumber(history.chapterNumber),
+                            ),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.secondary,
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                     Text(
-                        text = relativeDateText(history.readAt?.time?.toLocalDate()),
+                        text = relativeDateText(history.readAt?.toLocalDate()),
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -360,32 +364,32 @@ object CompanionDashboardScreen : Screen {
                 .fillMaxWidth()
                 .clickable { DualScreenState.openScreen(eu.kanade.tachiyomi.ui.manga.MangaScreen(update.mangaId)) }
                 .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             MangaCover.Square(
                 data = update.coverData,
                 modifier = Modifier
                     .size(48.dp)
-                    .clip(RoundedCornerShape(4.dp))
+                    .clip(RoundedCornerShape(4.dp)),
             )
             Column(
                 modifier = Modifier
                     .padding(start = 12.dp)
-                    .weight(1f)
+                    .weight(1f),
             ) {
                 Text(
                     text = update.mangaTitle,
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = update.chapterName,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
@@ -393,43 +397,47 @@ object CompanionDashboardScreen : Screen {
 }
 
 class CompanionDashboardScreenModel(
-    private val getHistory: GetHistory = Injekt.get(),
-    private val getUpdates: GetUpdates = Injekt.get(),
-    private val downloadManager: eu.kanade.tachiyomi.data.download.DownloadManager = Injekt.get(),
-) : StateScreenModel<CompanionDashboardScreenModel.State>(State()) {
+    private val getHistory: GetHistory = Injekt.get<android.content.Context>().appGraph.getHistory,
+    private val getUpdates: GetUpdates = Injekt.get<android.content.Context>().appGraph.getUpdates,
+    private val downloadManager: DownloadManager = Injekt.get<android.content.Context>().appGraph.downloadManager,
+) : androidx.lifecycle.ViewModel() {
+    private val mutableState = kotlinx.coroutines.flow.MutableStateFlow(State())
+    val state = mutableState
 
     init {
-        screenModelScope.launch {
+        viewModelScope.launch {
             getHistory.subscribe("")
                 .collectLatest { history ->
                     val lastRead = history.firstOrNull()
                     val todayStart = LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
-                    val dailyCount = history.count { (it.readAt?.time ?: 0L) >= todayStart }
-                    
-                    mutableState.update { 
+                    val dailyCount = history.count { (it.readAt?.toEpochMilliseconds() ?: 0L) >= todayStart }
+
+                    mutableState.update {
                         it.copy(
-                            lastRead = lastRead, 
+                            lastRead = lastRead,
                             dailyReadCount = dailyCount,
-                            totalReadCount = history.size
-                        ) 
+                            totalReadCount = history.size,
+                        )
                     }
                 }
         }
 
-        screenModelScope.launch {
-            val limit = ZonedDateTime.now().minusDays(7).toInstant()
+        viewModelScope.launch {
+            val limit = kotlin.time.Clock.System.now() - 7.days
             getUpdates.subscribe(
                 instant = limit,
                 unread = null,
                 started = null,
                 bookmarked = null,
-                hideExcludedScanlators = false
+                hideExcludedScanlators = false,
+                includedCategories = emptyList(),
+                excludedCategories = emptyList(),
             ).collectLatest { updates ->
                 mutableState.update { it.copy(recentUpdates = updates.take(10)) }
             }
         }
 
-        screenModelScope.launch {
+        viewModelScope.launch {
             downloadManager.queueState.collectLatest { downloads ->
                 mutableState.update { it.copy(downloadQueue = downloads) }
             }
@@ -441,6 +449,6 @@ class CompanionDashboardScreenModel(
         val recentUpdates: List<UpdatesWithRelations> = emptyList(),
         val dailyReadCount: Int = 0,
         val totalReadCount: Int = 0,
-        val downloadQueue: List<eu.kanade.tachiyomi.data.download.model.Download> = emptyList()
+        val downloadQueue: List<eu.kanade.tachiyomi.data.download.model.Download> = emptyList(),
     )
 }

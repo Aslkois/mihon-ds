@@ -19,12 +19,10 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import tachiyomi.core.common.util.lang.launchIO
-import tachiyomi.core.common.util.lang.withUIContext
 import java.io.BufferedInputStream
 
 class ReaderPagePreviewAdapter(
-    private val onPageClick: (ReaderPage) -> Unit
+    private val onPageClick: (ReaderPage) -> Unit,
 ) : RecyclerView.Adapter<ReaderPagePreviewAdapter.PagePreviewHolder>() {
 
     private var pages: List<ReaderPage> = emptyList()
@@ -98,7 +96,7 @@ class ReaderPagePreviewAdapter(
                     when (status) {
                         Page.State.Ready -> loadThumbnail(page)
                         Page.State.Queue -> {
-                            launchIO {
+                            launch(Dispatchers.IO) {
                                 page.chapter.pageLoader?.loadPage(page)
                             }
                         }
@@ -142,7 +140,7 @@ class ReaderPagePreviewAdapter(
                         }
 
                         if (bitmap != null) {
-                            withUIContext {
+                            withContext(Dispatchers.Main) {
                                 thumbnail.setImageBitmap(bitmap)
                             }
                         }
